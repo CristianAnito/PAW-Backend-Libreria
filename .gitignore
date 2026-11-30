@@ -5,6 +5,9 @@ storage/logs/*.log
 
 # Usuarios registrados (datos personales y hashes de contraseñas): nunca al repositorio.
 storage/data/users.json
+# Certificados SSL locales (ej. ca.pem de Aiven).
+storage/certs/
+
 storage/data/libros-cargados.json
 
 # Tapas subidas por el dueño en desarrollo (COVERS_DRIVER=local).

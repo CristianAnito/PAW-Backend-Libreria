@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{AuthCookie, Config, HttpException, Logger, Request, Response};
+use App\Core\{AuthCookie, Config, Database, HttpException, Logger, Request, Response};
 use App\Models\User;
-use App\Repositories\{BookRepositoryInterface, JsonBookRepository, JsonUserRepository, UserRepositoryInterface};
+use App\Repositories\{BookRepositoryInterface, JsonUserRepository, PdoBookRepository, UserRepositoryInterface};
 use App\Services\{Cart, JwtService, OwnerAccount};
 use App\Services\Covers\{CoverStorage, CoverStorageFactory};
 
@@ -40,13 +40,10 @@ abstract class Controller
         return Response::error('Revisá los campos marcados.', 422, $fields);
     }
 
-    // Acceso a los libros: catálogo base + libros cargados por el dueño (se crea una sola vez por petición).
+    // Acceso a los libros desde la base de datos relacional (se crea una sola vez por petición).
     protected function books(): BookRepositoryInterface
     {
-        return $this->books ??= new JsonBookRepository(
-            Config::get('catalog.books_file'),
-            Config::get('catalog.loaded_books_file'),
-        );
+        return $this->books ??= new PdoBookRepository(Database::connection());
     }
 
     // Dónde se guardan las tapas que sube el dueño: disco local o Cloudinary, según COVERS_DRIVER.
