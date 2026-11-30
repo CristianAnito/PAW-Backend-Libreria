@@ -78,10 +78,12 @@ final class CheckoutController extends Controller
             return Response::error('No pudimos registrar tu compra en este momento. Intentá nuevamente más tarde.', 503);
         }
 
+        $orderId = $this->orders()->create($order);
+
         $cart->clear();
 
         // 201 Created: el pedido quedó registrado.
-        return Response::json(['data' => ['message' => 'Compra registrada.']], 201);
+        return Response::json(['data' => ['id' => $orderId, 'message' => 'Compra registrada.']], 201);
     }
 
     private function mailer(): Mailer

@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use App\Core\{AuthCookie, Config, Database, HttpException, Logger, Request, Response};
 use App\Models\User;
-use App\Repositories\{BookRepositoryInterface, JsonUserRepository, PdoBookRepository, UserRepositoryInterface};
+use App\Repositories\{BookRepositoryInterface, JsonUserRepository, OrderRepositoryInterface, PdoBookRepository, PdoOrderRepository, UserRepositoryInterface};
 use App\Services\{Cart, JwtService, OwnerAccount};
 use App\Services\Covers\{CoverStorage, CoverStorageFactory};
 
@@ -16,6 +16,7 @@ use App\Services\Covers\{CoverStorage, CoverStorageFactory};
 abstract class Controller
 {
     private ?BookRepositoryInterface $books = null;
+    private ?OrderRepositoryInterface $orders = null;
     private ?UserRepositoryInterface $users = null;
 
     // Usuario de la sesión: se averigua una sola vez por petición (ver currentUser()).
@@ -44,6 +45,12 @@ abstract class Controller
     protected function books(): BookRepositoryInterface
     {
         return $this->books ??= new PdoBookRepository(Database::connection());
+    }
+
+    // Acceso a las reservas/compras desde la base de datos relacional (se crea una sola vez por petición).
+    protected function orders(): OrderRepositoryInterface
+    {
+        return $this->orders ??= new PdoOrderRepository(Database::connection());
     }
 
     // Dónde se guardan las tapas que sube el dueño: disco local o Cloudinary, según COVERS_DRIVER.
