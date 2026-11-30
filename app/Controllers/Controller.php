@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{AuthCookie, Config, HttpException, Request, Response};
+use App\Core\{AuthCookie, Config, Database, HttpException, Request, Response};
 use App\Models\User;
-use App\Repositories\{BookRepositoryInterface, JsonBookRepository, JsonUserRepository, UserRepositoryInterface};
+use App\Repositories\{BookRepositoryInterface, JsonUserRepository, PdoBookRepository, UserRepositoryInterface};
 use App\Services\{Cart, JwtService};
 
 /**
@@ -39,10 +39,10 @@ abstract class Controller
         return Response::error('Revisá los campos marcados.', 422, $fields);
     }
 
-    // Acceso a los libros (hoy desde el JSON; se crea una sola vez por petición).
+    // Acceso a los libros desde la base de datos relacional (se crea una sola vez por petición).
     protected function books(): BookRepositoryInterface
     {
-        return $this->books ??= new JsonBookRepository(Config::get('catalog.books_file'));
+        return $this->books ??= new PdoBookRepository(Database::connection());
     }
 
     // Acceso a los usuarios (hoy desde el JSON; se crea una sola vez por petición).

@@ -5,3 +5,6 @@ storage/logs/*.log
 
 # Usuarios registrados (datos personales y hashes de contraseñas): nunca al repositorio.
 storage/data/users.json
+
+# Certificados SSL locales (ej. ca.pem de Aiven).
+storage/certs/
