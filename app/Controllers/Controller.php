@@ -3,10 +3,11 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{AuthCookie, Config, Database, HttpException, Request, Response};
+use App\Core\{AuthCookie, Config, Database, HttpException, Logger, Request, Response};
 use App\Models\User;
 use App\Repositories\{BookRepositoryInterface, JsonUserRepository, PdoBookRepository, UserRepositoryInterface};
-use App\Services\{Cart, JwtService};
+use App\Services\{Cart, JwtService, OwnerAccount};
+use App\Services\Covers\{CoverStorage, CoverStorageFactory};
 
 /**
  * Clase base de los controladores de la API.
@@ -45,10 +46,45 @@ abstract class Controller
         return $this->books ??= new PdoBookRepository(Database::connection());
     }
 
-    // Acceso a los usuarios (hoy desde el JSON; se crea una sola vez por petición).
+    // Dónde se guardan las tapas que sube el dueño: disco local o Cloudinary, según COVERS_DRIVER.
+    protected function covers(): CoverStorage
+    {
+        return CoverStorageFactory::create(
+            Config::get('covers'),
+            Config::get('app.url'),
+            Logger::create(Config::get('app.log.file'), Config::get('app.log.level')),
+        );
+    }
+
+    /**
+     * Un campo del cuerpo como texto ('' si no vino o si no es texto, ej. un array).
+     * Las contraseñas se usan sin quitar espacios: son parte de la contraseña.
+     */
+    protected static function text(Request $request, string $field, bool $trim = true): string
+    {
+        $value = $request->input($field, '');
+        if (is_int($value) || is_float($value)) {
+            $value = (string) $value;
+        }
+        if (!is_string($value)) {
+            return '';
+        }
+        return $trim ? trim($value) : $value;
+    }
+
+    /**
+     * Acceso a los usuarios (hoy desde el JSON; se crea una sola vez por petición).
+     * Antes del primer uso se asegura que exista la cuenta del dueño (Services/OwnerAccount):
+     * así ningún registro puede ocupar su nombre, ni siquiera después de que Render borre el disco.
+     */
     protected function users(): UserRepositoryInterface
     {
-        return $this->users ??= new JsonUserRepository(Config::get('auth.users_file'));
+        if ($this->users === null) {
+            $this->users = new JsonUserRepository(Config::get('auth.users_file'));
+            $logger = Logger::create(Config::get('app.log.file'), Config::get('app.log.level'));
+            (new OwnerAccount(Config::get('auth.owner', []), $logger))->ensure($this->users);
+        }
+        return $this->users;
     }
 
     /**
@@ -81,6 +117,44 @@ abstract class Controller
     {
         return $this->currentUser($request)
             ?? throw new HttpException(401, 'Necesitás iniciar sesión.');
+    }
+
+    /**
+     * Usuario dueño de la librería; si no hay sesión corta con 401, y si es un cliente, con 403.
+     * Para las acciones que solo puede hacer el dueño (ej. cargar libros):
+     *
+     *   $owner = $this->requireOwner($request);
+     *
+     * El rol se lee del usuario guardado (repositorio), no del token: si cambia, vale enseguida.
+     * Ocultar opciones en el frontend es solo estético: este control es el que protege la acción.
+     *
+     * @throws HttpException 401 (sin sesión) o 403 (con sesión, pero sin permiso).
+     */
+    protected function requireOwner(Request $request): User
+    {
+        $user = $this->requireAuth($request);
+        if (!$user->isOwner()) {
+            // 403 Forbidden: se sabe quién es, pero no tiene permiso (401 es "no se sabe quién es").
+            throw new HttpException(403, 'No tenés permiso para realizar esta acción.');
+        }
+        return $user;
+    }
+
+    /**
+     * Usuario cliente; si no hay sesión corta con 401, y si es el dueño de la librería, con 403.
+     * Para las acciones de compra (carrito y finalizar compra): el dueño administra el catálogo, no compra.
+     *
+     *   $client = $this->requireClient($request);
+     *
+     * @throws HttpException 401 (sin sesión) o 403 (es el dueño).
+     */
+    protected function requireClient(Request $request): User
+    {
+        $user = $this->requireAuth($request);
+        if ($user->isOwner()) {
+            throw new HttpException(403, 'El dueño de la librería no puede comprar libros.');
+        }
+        return $user;
     }
 
     // Carrito del usuario (guardado en la sesión de PHP, uno por usuario).
