@@ -1,0 +1,15 @@
+{% extends 'layouts/email.txt.twig' %}
+
+{% block title %}Nueva compra{% endblock %}
+
+{% block body %}
+Libros
+{% for line in order.lines %}
+- {{ line.book.title }} ({{ line.book.author }}) × {{ line.quantity }} = {{ line.subtotal|money }}
+{% endfor %}
+
+Total:     {{ order.total|money }}
+Pago:      {{ constant('App\\Models\\Order::PAYMENT_METHOD') }}
+
+{% include 'emails/_customer.txt.twig' with { customer: order } only %}
+{% endblock %}
