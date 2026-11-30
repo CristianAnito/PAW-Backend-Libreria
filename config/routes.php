@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, CatalogController, CartController, CheckoutController, CoverController};
+use App\Controllers\{AuthController, CatalogController, CartController, CheckoutController, CoverController, OrderController};
 
 /**
  * Rutas de la API. Todas responden JSON (salvo la exportación CSV).
@@ -30,6 +30,9 @@ return [
     ['PATCH',  '/api/carrito/items/{slug}', [CartController::class,    'update']],
     ['DELETE', '/api/carrito/items/{slug}', [CartController::class,    'remove']],
     ['POST',   '/api/compra',              [CheckoutController::class, 'submit']],
+
+    // Listado de pedidos: solo el dueño/personal de la librería (401 sin sesión, 403 si es un cliente).
+    ['GET',    '/api/pedidos',             [OrderController::class,    'index']],
 
     // Usuarios: la sesión es un JWT en la cookie HttpOnly "auth_token" (docs/cookie-de-sesion.md).
     ['POST',   '/api/auth/registro',       [AuthController::class,     'register']],
