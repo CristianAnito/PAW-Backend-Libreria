@@ -6,7 +6,7 @@ namespace App\Controllers;
 use App\Core\{Config, Request, Response, Validator};
 use App\Models\Book;
 use App\Repositories\{BookAlreadyExistsException, BookNotFoundException, BookRepositoryInterface};
-use App\Services\{CsvExporter, Paginator};
+use App\Services\{CsvExporter, OpenLibraryClient, Paginator};
 use App\Services\Covers\{CoverImage, InvalidCoverException};
 use RuntimeException;
 
@@ -89,9 +89,11 @@ final class CatalogController extends Controller
         }
 
         // La tapa se guarda recién ahora, con todo lo demás validado: así no quedan imágenes
-        // de libros que no se cargaron.
+        // de libros que no se cargaron. Si no se subió tapa, se intenta recuperar una de Open Library.
         try {
-            $coverUrl = $cover !== null ? $this->covers()->store($cover) : null;
+            $coverUrl = $cover !== null
+                ? $this->covers()->store($cover)
+                : (new OpenLibraryClient())->findCoverUrl(self::text($request, 'titulo'), self::text($request, 'autor'));
         } catch (RuntimeException) {
             return $this->coverNotSaved();
         }
@@ -244,6 +246,27 @@ final class CatalogController extends Controller
     private function coverNotSaved(): Response
     {
         return Response::error('No se pudo guardar la tapa. Intentá nuevamente en unos minutos.', 503);
+    }
+
+    /**
+     * GET /api/libros/openlibrary?q=isbn-o-titulo
+     * Precarga los datos de un libro desde Open Library para autocompletar el formulario. Solo el dueño.
+     */
+    public function openLibrary(Request $request): Response
+    {
+        $this->requireOwner($request);
+
+        $query = $this->searchQuery($request);
+        if ($query === '') {
+            return $this->validationError(['q' => 'Ingresá un título o ISBN para buscar en Open Library.']);
+        }
+
+        $result = (new OpenLibraryClient())->lookup($query);
+        if ($result === null) {
+            return $this->notFound('No se encontró ningún libro en Open Library para esa búsqueda.');
+        }
+
+        return Response::json(['data' => $result]);
     }
 
     /**

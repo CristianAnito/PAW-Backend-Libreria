@@ -15,6 +15,7 @@ return [
     ['GET',    '/api/libros',              [CatalogController::class,  'index']],
     ['GET',    '/api/libros/todos',        [CatalogController::class,  'all']],
     ['GET',    '/api/libros/export.csv',   [CatalogController::class,  'exportCsv']],
+    ['GET',    '/api/libros/openlibrary',  [CatalogController::class,  'openLibrary']],
     ['GET',    '/api/libros/{slug}',       [CatalogController::class,  'show']],
     // Cargar un libro: solo el dueño de la librería (401 sin sesión, 403 si es un cliente).
     ['POST',   '/api/libros',              [CatalogController::class,  'store']],
