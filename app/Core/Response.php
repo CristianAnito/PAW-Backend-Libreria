@@ -72,6 +72,8 @@ final class Response
         // PHP agrega "X-Powered-By: PHP/8.x.x": revela la versión exacta del servidor, que a un
         // atacante le sirve para buscar vulnerabilidades conocidas. No se envía.
         header_remove('X-Powered-By');
+        // Evita que el navegador interprete la respuesta con un Content-Type distinto al declarado (MIME sniffing).
+        header('X-Content-Type-Options: nosniff');
 
         // Cada cookie viaja en su propia cabecera Set-Cookie.
         foreach ($this->cookies as $name => $cookie) {
