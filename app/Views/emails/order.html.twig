@@ -1,0 +1,32 @@
+{% extends 'layouts/email.html.twig' %}
+
+{% block title %}Nueva compra{% endblock %}
+
+{% block body %}
+    <h2 style="margin:0 0 12px;font-size:18px;">Libros</h2>
+    <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:14px;">
+        <thead>
+            <tr style="background:#f6f3ee;text-align:left;">
+                <th>Libro</th><th>Cantidad</th><th style="text-align:right;">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for line in order.lines %}
+            <tr style="border-bottom:1px solid #eee;">
+                <td>{{ line.book.title }}<br><span style="color:#7a6e66;">{{ line.book.author }}</span></td>
+                <td>{{ line.quantity }}</td>
+                <td style="text-align:right;">{{ line.subtotal|money }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2"><strong>Total</strong></td>
+                <td style="text-align:right;"><strong>{{ order.total|money }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+    <p style="font-size:14px;">Pago: {{ constant('App\\Models\\Order::PAYMENT_METHOD') }}</p>
+
+    {% include 'emails/_customer.html.twig' with { customer: order } only %}
+{% endblock %}

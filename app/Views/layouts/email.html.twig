@@ -1,0 +1,32 @@
+{# Layout de los mails en HTML. Cada mail extiende este archivo y completa sus bloques.
+   Twig escapa todo lo que se imprime con {{ }} (autoescape por extensión .html.twig). #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}PAWPrints{% endblock %}</title>
+</head>
+<body style="margin:0;padding:24px;background:#f6f3ee;font-family:Arial,Helvetica,sans-serif;color:#2b2420;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;">
+        <tr>
+            <td style="padding:20px 24px;background:#5b3a29;color:#ffffff;border-radius:8px 8px 0 0;">
+                <strong style="font-size:20px;">PAWPrints</strong>
+                <div style="font-size:14px;opacity:.85;">{{ block('title') }}</div>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:24px;">
+                {% block body %}{% endblock %}
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:16px 24px;border-top:1px solid #eee;font-size:12px;color:#7a6e66;">
+                {% block footer %}
+                    Fecha: {{ "now"|date("d/m/Y H:i") }}<br>
+                    Respondé este mail para contactar al cliente.
+                {% endblock %}
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

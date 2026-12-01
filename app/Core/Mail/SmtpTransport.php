@@ -19,7 +19,7 @@ final class SmtpTransport implements MailTransport
         private LoggerInterface $logger,
     ) {}
 
-    public function send(string $to, string $subject, string $body, ?string $replyTo = null): void
+    public function send(string $to, string $subject, string $body, ?string $replyTo = null, ?string $html = null): void
     {
         $mail = new PHPMailer(true); // true: los errores se lanzan como excepción
         try {
@@ -43,7 +43,14 @@ final class SmtpTransport implements MailTransport
             }
 
             $mail->Subject = $subject;
-            $mail->Body = $body; // texto plano: no se interpreta HTML del usuario
+            if ($html !== null) {
+                // HTML armado con Twig (datos escapados) y el texto como alternativa.
+                $mail->isHTML(true);
+                $mail->Body = $html;
+                $mail->AltBody = $body;
+            } else {
+                $mail->Body = $body; // texto plano: no se interpreta HTML del usuario
+            }
             $mail->send();
         } catch (PHPMailerException $e) {
             // El detalle (servidor, error) va al log, nunca a la pantalla.

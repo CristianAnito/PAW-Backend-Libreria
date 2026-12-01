@@ -28,7 +28,7 @@ final class BrevoTransport implements MailTransport
         }
     }
 
-    public function send(string $to, string $subject, string $body, ?string $replyTo = null): void
+    public function send(string $to, string $subject, string $body, ?string $replyTo = null, ?string $html = null): void
     {
         $payload = [
             'sender'      => ['name' => $this->config['from_name'], 'email' => $this->config['from']],
@@ -36,6 +36,9 @@ final class BrevoTransport implements MailTransport
             'subject'     => $subject,
             'textContent' => $body,   // texto plano: no se interpreta HTML del usuario
         ];
+        if ($html !== null) {
+            $payload['htmlContent'] = $html;   // armado con Twig: los datos del cliente van escapados
+        }
         if ($replyTo !== null) {
             $payload['replyTo'] = ['email' => $replyTo];
         }
