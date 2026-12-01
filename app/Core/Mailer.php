@@ -36,10 +36,11 @@ final class Mailer
     /**
      * @param string      $to       Destinatario.
      * @param string|null $replyTo  Dirección a la que se responde (ej. el email del cliente).
+     * @param string|null $html     Versión HTML del mismo mail (opcional).
      * @throws RuntimeException si el envío falla (el detalle queda en el log).
      */
-    public function send(string $to, string $subject, string $body, ?string $replyTo = null): void
+    public function send(string $to, string $subject, string $body, ?string $replyTo = null, ?string $html = null): void
     {
-        $this->transport->send($to, $subject, $body, $replyTo);
+        $this->transport->send($to, $subject, $body, $replyTo, $html);
     }
 }

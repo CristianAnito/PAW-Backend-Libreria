@@ -1,0 +1,9 @@
+{# Parcial con los datos del cliente: lo incluyen los mails que lo necesitan. #}
+<h2 style="margin:20px 0 8px;font-size:18px;">Cliente</h2>
+<table role="presentation" cellpadding="4" cellspacing="0" style="font-size:14px;">
+    <tr><td style="color:#7a6e66;">Usuario</td><td>{{ customer.username }}</td></tr>
+    <tr><td style="color:#7a6e66;">Nombre</td><td>{{ customer.firstName }} {{ customer.lastName }}</td></tr>
+    <tr><td style="color:#7a6e66;">DNI</td><td>{{ customer.dni }}</td></tr>
+    <tr><td style="color:#7a6e66;">Email</td><td>{{ customer.email }}</td></tr>
+    <tr><td style="color:#7a6e66;">Teléfono</td><td>{{ customer.phone }}</td></tr>
+</table>

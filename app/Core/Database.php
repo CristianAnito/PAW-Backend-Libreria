@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use PDO;
 
 /**
@@ -54,6 +56,12 @@ final class Database
         }
 
         self::$pdo = new PDO($dsn, (string) $cfg['user'], (string) ($cfg['password'] ?? ''), $options);
+
+        // MySQL corre en UTC: sin esto, created_at (TIMESTAMP) y NOW() salen 3 horas adelantados.
+        // Se usa el desfasaje de la zona de la app (config/app.php), así no depende de que el
+        // servidor MySQL tenga cargadas las tablas de zonas horarias.
+        $offset = (new DateTimeImmutable('now', new DateTimeZone((string) Config::get('app.timezone'))))->format('P');
+        self::$pdo->exec("SET time_zone = '{$offset}'");
 
         return self::$pdo;
     }

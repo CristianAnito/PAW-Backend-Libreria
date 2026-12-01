@@ -66,12 +66,17 @@ final class CheckoutController extends Controller
         // error del servidor, que el ErrorHandler registra en el log y responde con un 500 genérico.
         $mailer = $this->mailer();
 
+        // El mismo pedido en dos plantillas Twig: texto (emails/order.txt.twig) y HTML
+        // (emails/order.html.twig). Las dos heredan de su layout e incluyen el parcial del cliente.
+        $view = new View(dirname(__DIR__) . '/Views');
+
         try {
             $mailer->send(
                 Config::get('mail.to'),
                 "Nueva compra de {$order->firstName} {$order->lastName}",
-                (new View(dirname(__DIR__) . '/Views'))->render('emails/order', ['order' => $order]),
+                $view->render('emails/order.txt.twig', ['order' => $order]),
                 replyTo: $order->email,
+                html: $view->render('emails/order.html.twig', ['order' => $order]),
             );
         } catch (RuntimeException) {
             // El detalle ya quedó en el log (ver Core/Mail); al cliente, un mensaje genérico.

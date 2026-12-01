@@ -20,7 +20,9 @@ interface MailTransport
      * @param string      $to      Destinatario.
      * @param string      $body    Texto plano (no se interpreta HTML).
      * @param string|null $replyTo Dirección a la que se responde (ej. el email del cliente).
+     * @param string|null $html    Versión HTML (plantilla .html.twig, con los datos ya escapados por Twig).
+     *                             Si viene, el mail sale con las dos versiones; si no, solo texto.
      * @throws RuntimeException si no se pudo enviar. El mensaje no incluye datos sensibles.
      */
-    public function send(string $to, string $subject, string $body, ?string $replyTo = null): void;
+    public function send(string $to, string $subject, string $body, ?string $replyTo = null, ?string $html = null): void;
 }
