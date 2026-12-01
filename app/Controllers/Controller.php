@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use App\Core\{AuthCookie, Config, Database, HttpException, Logger, Request, Response};
 use App\Models\User;
-use App\Repositories\{BookRepositoryInterface, JsonUserRepository, OrderRepositoryInterface, PdoBookRepository, PdoOrderRepository, UserRepositoryInterface};
+use App\Repositories\{BookRepositoryInterface, OrderRepositoryInterface, PdoBookRepository, PdoOrderRepository, PdoUserRepository, UserRepositoryInterface};
 use App\Services\{Cart, JwtService, OwnerAccount};
 use App\Services\Covers\{CoverStorage, CoverStorageFactory};
 
@@ -80,14 +80,13 @@ abstract class Controller
     }
 
     /**
-     * Acceso a los usuarios (hoy desde el JSON; se crea una sola vez por petición).
-     * Antes del primer uso se asegura que exista la cuenta del dueño (Services/OwnerAccount):
-     * así ningún registro puede ocupar su nombre, ni siquiera después de que Render borre el disco.
+     * Acceso a los usuarios desde la base de datos relacional (se crea una sola vez por petición).
+     * Antes del primer uso se asegura que exista la cuenta del dueño (Services/OwnerAccount).
      */
     protected function users(): UserRepositoryInterface
     {
         if ($this->users === null) {
-            $this->users = new JsonUserRepository(Config::get('auth.users_file'));
+            $this->users = new PdoUserRepository(Database::connection());
             $logger = Logger::create(Config::get('app.log.file'), Config::get('app.log.level'));
             (new OwnerAccount(Config::get('auth.owner', []), $logger))->ensure($this->users);
         }
